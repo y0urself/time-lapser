@@ -16,6 +16,7 @@ the compatibility launcher can run directly from a checkout.
 | `selection.py` | Source-frame interval operations and both dedupe strategies. |
 | `video.py` | Decode/probe, signatures, rotation plan and FFmpeg pipe encoder. |
 | `pipeline.py` | Per-file analysis/export flow, validation, publication and reports. |
+| `overview.py` | File and size accounting, live Rich display and redirected summaries. |
 | `runtime.py` | Progress logging and shared encoder cancellation tracking. |
 | `version.py` | Single version source for metadata, CLI and reports. |
 

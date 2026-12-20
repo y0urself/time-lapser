@@ -42,7 +42,7 @@ def write_report(destination, report):
         Path(temporary).unlink(missing_ok=True)
 
 
-def process_file(source, destination, args, stop_event):
+def process_file(source, destination, args, stop_event, *, overview=None):
     if destination.exists() and not args.overwrite and not args.analyze_only:
         log(
             f"[SKIP] {source.name}: output exists ({destination.name}); use --overwrite to replace."
@@ -89,7 +89,11 @@ def process_file(source, destination, args, stop_event):
         else None
     )
     expected = expected_frames(metadata, limit)
-    progress = Progress(source.name)
+    progress = (
+        overview.track(source, expected)
+        if overview is not None and overview.interactive
+        else Progress(source.name)
+    )
     pixel_format = metadata.get("pix_fmt", "")
     if metadata.get("color_transfer") in ("smpte2084", "arib-std-b67") or any(
         part in pixel_format for part in ("p10", "p12", "p16", "48", "64")
@@ -203,7 +207,11 @@ def process_file(source, destination, args, stop_event):
                                 and index >= spans[span_index][0]
                             )
                             if not eligible:
-                                progress("export", total_in, total_out)
+                                progress(
+                                    "analyze" if args.analyze_only else "export",
+                                    total_in,
+                                    total_out,
+                                )
                                 continue
                             if span_index != last_span_index:
                                 gate = DedupeGate(

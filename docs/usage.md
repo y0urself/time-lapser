@@ -84,6 +84,7 @@ phases stay separate for center comparisons even when context joins their output
 | `--rotate-portrait` | `cw` | `cw`, `ccw`, `off`; applied to decoded portrait output only. |
 | `--threads` | min(8, CPU count) | Codec threads per video. |
 | `--workers` | `1` | Concurrent videos; separate models and encoders. |
+| `--overview` | disabled | Live batch progress with input-size estimates and per-worker stages. |
 | `--limit-seconds` | none | Process the beginning with a distinct preview filename. |
 | `--analyze-only` | disabled | Count/plan selection without encoding. |
 | `--report` | disabled | Write or replace a JSON summary. |
@@ -99,6 +100,29 @@ path hash. Reports sit beside exports; analysis-only reports end in
 If selection is empty, no MOV is created. If every frame survives and no portrait
 rotation is needed, status is `unchanged` and no duplicate MOV is created. Existing
 files remain untouched in both cases. Read reports/status when comparing runs.
+
+## Batch overview
+
+Add `--overview` to a video command. The live panel stays below the normal
+messages. It shows elapsed time and one row per active video with its current
+stage and frame count. Wide terminals also show the pass number. Redirected
+output adds a plain `[BATCH]` summary after each file, without cursor controls.
+
+- **Files** counts queue entries with a final result. OK includes written,
+  analyzed, unchanged and empty selections. Skips and errors have separate
+  counters. A completed queue can still contain errors and return exit code 1.
+- **Input ~** weights each entry by its original size. For example, finishing
+  a 1 GB clip in a batch with a second 9 GB clip completes half the files and
+  10% of the size. Skipped and failed entries count as finished in both bars.
+- For running files, each planned pass gets equal weight. A clip halfway through
+  the first of three passes contributes one sixth of its size. Optional passes
+  can end early, so the estimate may jump. With `--limit-seconds`, the preview
+  frames represent that clip's full weight. If frame counts are missing, progress
+  advances at pass boundaries and completion. Unavailable or zero total size
+  displays as `n/a`.
+
+The estimate describes progress through the input queue. Encoding speed,
+detector cost and compression vary, so size does not predict remaining time.
 
 ## Examples
 
