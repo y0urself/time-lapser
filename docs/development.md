@@ -10,6 +10,7 @@ the compatibility launcher can run directly from a checkout.
 | Module | Responsibility |
 | --- | --- |
 | `cli.py` | Arguments, input discovery, output names and worker orchestration. |
+| `models.py` | Default hand models, explicit downloads and SHA-256 verification. |
 | `hands.py` | Lazy MediaPipe / YOLO imports, local model loading and size filter. |
 | `camera.py` | Global motion estimation from consecutive source images. |
 | `activity.py` | Raw hand phases, camera selection, padding and protection. |

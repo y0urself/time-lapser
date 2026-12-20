@@ -7,14 +7,17 @@ import hashlib
 import math
 import os
 import shutil
+import sys
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from http.client import HTTPException
 from pathlib import Path
 
 import cv2
 
-from .hands import HAND_DEFAULTS, import_yolo
+from .hands import import_yolo
+from .models import MODELS, download_model
 from .pipeline import process_file
 from .runtime import ACTIVE_ENCODERS, PROCESS_LOCK, log
 from .version import __version__ as VERSION
@@ -70,6 +73,7 @@ def output_names(files, root, output_dir, args):
 def arguments(argv=None, *, model_directory=None):
     parser = argparse.ArgumentParser(
         description="Clean build videos using streaming export, optional hand detection and camera-motion preservation.",
+        epilog="Download and verify a hand model: %(prog)s download-model {yolo,mediapipe}",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
@@ -180,7 +184,7 @@ def arguments(argv=None, *, model_directory=None):
     )
     parser.add_argument(
         "--hand-detector",
-        choices=tuple(HAND_DEFAULTS),
+        choices=tuple(MODELS),
         default="mediapipe",
         help="Hand backend; existing commands continue to use MediaPipe",
     )
@@ -188,7 +192,7 @@ def arguments(argv=None, *, model_directory=None):
         "--hand-model",
         type=Path,
         default=argparse.SUPPRESS,
-        help="Local model; default in working directory: hand_landmarker.task (MediaPipe) or YOLOv10x_hands.pt (YOLO)",
+        help="Local model path. Defaults to the verified model in models/ or the legacy file beside it.",
     )
     parser.add_argument(
         "--hand-step",
@@ -269,13 +273,19 @@ def arguments(argv=None, *, model_directory=None):
     parser.add_argument("--ffmpeg", default="ffmpeg", help="FFmpeg executable")
     parser.add_argument("--ffprobe", default="ffprobe", help="FFprobe executable")
     args = parser.parse_args(argv)
-    model_name, default_confidence = HAND_DEFAULTS[args.hand_detector]
+    model = MODELS[args.hand_detector]
     if getattr(args, "hand_model", None) is None:
-        args.hand_model = (
-            Path(model_directory) if model_directory is not None else Path.cwd()
-        ) / model_name
+        root = Path(model_directory) if model_directory is not None else Path.cwd()
+        downloaded = root / "models" / model.filename
+        args.hand_model = root / model.filename
+        if args.mode != "dedupe" and downloaded.is_file():
+            try:
+                model.verify(downloaded)
+            except (OSError, ValueError) as exc:
+                parser.error(f"{exc} Check {downloaded} or specify --hand-model.")
+            args.hand_model = downloaded
     if getattr(args, "hand_confidence", None) is None:
-        args.hand_confidence = default_confidence
+        args.hand_confidence = model.confidence
     if not math.isfinite(args.threshold) or not 0 <= args.threshold <= 255:
         parser.error("--threshold must be between 0 and 255.")
     for name in ("max_frames", "workers", "threads", "hand_step", "hand_width"):
@@ -339,7 +349,34 @@ def arguments(argv=None, *, model_directory=None):
     return args
 
 
+def download_command(argv, root):
+    parser = argparse.ArgumentParser(
+        prog=f"{Path(sys.argv[0]).name} download-model",
+        description="Download a hand model into models/ or verify an existing copy offline.",
+    )
+    parser.add_argument("backend", choices=tuple(MODELS))
+    args = parser.parse_args(argv)
+    model = MODELS[args.backend]
+    destination = root / "models" / model.filename
+    try:
+        action = "Checking" if destination.exists() else "Downloading"
+        log(f"{action} {destination}")
+        download_model(model, destination)
+    except (OSError, HTTPException, ValueError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        log("[CANCELLED] Model download interrupted.")
+        return 130
+    log(f"Verified SHA-256: {model.sha256}")
+    return 0
+
+
 def main(argv=None, *, model_directory=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "download-model":
+        root = Path(model_directory) if model_directory is not None else Path.cwd()
+        return download_command(argv[1:], root)
     args = arguments(argv, model_directory=model_directory)
     if not args.input.exists():
         log(f"[ERROR] Input does not exist: {args.input}")
@@ -356,8 +393,8 @@ def main(argv=None, *, model_directory=None):
         if not args.hand_model.is_file():
             log(
                 f"[ERROR] Hand model missing: {args.hand_model}\n"
-                f"Download {HAND_DEFAULTS[args.hand_detector][0]} using the URL in docs/usage.md, "
-                "place it in the working directory, or set --hand-model."
+                f"Run castlestube-cleanup download-model {args.hand_detector} "
+                "or set --hand-model to a local file."
             )
             return 1
         try:

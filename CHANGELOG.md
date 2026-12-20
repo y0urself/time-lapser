@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add `castlestube-cleanup download-model yolo` and `download-model mediapipe`.
+  Verify downloads and existing copies against pinned SHA-256 digests.
+- Find verified defaults in `models/` while retaining explicit paths and
+  legacy model locations. Video processing stays offline.
+
 ## 0.4.0
 
 - Package the existing cleanup script into focused modules with a

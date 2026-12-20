@@ -22,19 +22,21 @@ With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed and
 git clone https://github.com/y0urself/time-lapser.git
 cd time-lapser
 uv sync --locked --extra yolo
-uv run --locked --extra yolo castlestube-cleanup --help
+uv run --locked --extra yolo castlestube-cleanup download-model yolo
 ```
 
-Download a [hand model](docs/usage.md#hand-models) before using `hands` or
-`hands-dedupe`. For MediaPipe, use `--extra mediapipe` instead. Plain deduplication
-needs only `uv sync --locked`, with no model or machine-learning extra.
+The last command downloads the [hand model](models/README.md) to `models/`
+and verifies its SHA-256. If you already have the file, put it there first
+and the command will verify it offline. For MediaPipe, replace both occurrences
+of `yolo` in the command with `mediapipe`. Plain deduplication needs only
+`uv sync --locked`, with no model or machine-learning extra.
 
 ## First run
 
 PowerShell, after installing YOLO and downloading `models\YOLOv10x_hands.pt`:
 
 ```powershell
-uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --keep-camera-motion --threads 4 --codec h264 --limit-seconds 30 --report
+uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands --hand-detector yolo --keep-camera-motion --threads 4 --codec h264 --limit-seconds 30 --report
 ```
 
 Inspect the preview in `D:\Lego Castle\clips\output` before removing
@@ -44,7 +46,7 @@ successful run. Originals are never modified.
 To additionally shorten similar parts inside long hand phases:
 
 ```powershell
-uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands-dedupe --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --dedupe-order center --segment-frames 20 --keep-camera-motion --threads 4 --codec h264 --report
+uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands-dedupe --hand-detector yolo --dedupe-order center --segment-frames 20 --keep-camera-motion --threads 4 --codec h264 --report
 ```
 
 ## Capabilities
