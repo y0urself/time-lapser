@@ -71,7 +71,7 @@ and failed files. Without the flag the original log output stays in place.
 | `--keep-camera-motion` | Preserve detected pans, tilts, rotation and zoom with context. |
 | `dedupe` / `hands-dedupe` | Remove similar frames globally or within selected activity intervals. |
 | Center dedupe | Shorten long hand phases from the middle only where neighboring frames are similar. |
-| Portrait rotation | Bake a 90° clockwise rotation into portrait exports; configurable or disabled. |
+| Portrait rotation | Rotate portrait exports 90° counterclockwise by default. Use `--rotate-portrait cw` to reverse the direction or `--rotate-portrait off` to disable rotation. |
 | Preview and JSON report | Compare settings using short outputs and explain retained frame counts. |
 | Streaming export | Process long files without keeping decoded videos in memory. |
 

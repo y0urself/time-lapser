@@ -130,8 +130,11 @@ def arguments(argv=None, *, model_directory=None):
     parser.add_argument(
         "--rotate-portrait",
         choices=["cw", "ccw", "off"],
-        default="cw",
-        help="Rotate decoded portrait output 90 degrees clockwise/counterclockwise, or off; landscape stays unchanged; analysis/ROI are unaffected",
+        default="ccw",
+        help=(
+            "Rotate portrait exports 90 degrees counterclockwise (ccw) or clockwise "
+            "(cw). Use off to keep portrait orientation. Analysis and ROI are unchanged."
+        ),
     )
     parser.add_argument(
         "--prores-profile",
