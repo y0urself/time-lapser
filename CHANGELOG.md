@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Rotate portrait exports 90° counterclockwise by default. Use
+  `--rotate-portrait cw` for the previous direction or `--rotate-portrait off`
+  to keep portrait orientation.
+
 ## 0.4.0
 
 - Package the existing cleanup script into focused modules with a

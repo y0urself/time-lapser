@@ -81,7 +81,7 @@ phases stay separate for center comparisons even when context joins their output
 | `--codec` | `prores` | `prores`, `h264`, `h264_nvenc`; all outputs use MOV. |
 | `--prores-profile` | `3` | 0 Proxy, 1 LT, 2 422, 3 HQ. |
 | `--crf` | `18` | H.264 CRF / NVENC CQ, 0–51; unused for ProRes. |
-| `--rotate-portrait` | `cw` | `cw`, `ccw`, `off`; applied to decoded portrait output only. |
+| `--rotate-portrait` | `ccw` | Rotate decoded portrait frames 90° counterclockwise (`ccw`) or clockwise (`cw`) on export. Use `off` to keep portrait orientation. |
 | `--threads` | min(8, CPU count) | Codec threads per video. |
 | `--workers` | `1` | Concurrent videos; separate models and encoders. |
 | `--overview` | disabled | Live batch progress with input-size estimates and per-worker stages. |

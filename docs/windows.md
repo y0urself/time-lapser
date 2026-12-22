@@ -97,8 +97,9 @@ include `_preview30s_clean.mov`; reports use `.json`.
 
 Review the preview for missed hands, retained empty stretches and orientation.
 Remove `--limit-seconds 30` for a complete run. Add `--overwrite` when rerunning
-settings against an existing output. Use `--rotate-portrait ccw` for the other
-direction or `--rotate-portrait off` to retain portrait orientation.
+settings against an existing output. Portrait exports rotate 90° counterclockwise
+by default. If the preview is upside down, use `--rotate-portrait cw`. To keep
+the video in portrait orientation, use `--rotate-portrait off`.
 
 ## Existing ffmpeg.py commands
 

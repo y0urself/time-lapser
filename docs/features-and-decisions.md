@@ -100,10 +100,11 @@ Texture, lighting, blur and large moving objects can still cause mistakes.
 ## Rotation belongs to export
 
 OpenCV applies available source orientation metadata before analysis. If that
-decoded image is taller than wide, export rotates it 90° clockwise by default.
-The rotation is baked into pixels for editors such as DaVinci Resolve. `ccw`
-chooses the other direction; `off` keeps portrait orientation. This is a chosen
-direction, not visual recognition of which way is up.
+decoded image is taller than wide, export rotates it 90° counterclockwise by
+default. The rotation is baked into pixels for editors such as DaVinci Resolve.
+The tool cannot tell which way is up from the scene. Use `--rotate-portrait cw`
+for a camera mounted the other way or `--rotate-portrait off` to keep portrait
+orientation.
 
 ROI, detection and similarity retain their original analysis coordinates.
 Landscape and square images stay as they are. Rotation alone is enough to create
