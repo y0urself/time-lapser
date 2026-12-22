@@ -153,6 +153,11 @@ def arguments(argv=None, *, model_directory=None):
         help="Concurrent videos; try 1 before increasing",
     )
     parser.add_argument(
+        "--overview",
+        action="store_true",
+        help="Show live file counts, estimated progress by input size and active video stages",
+    )
+    parser.add_argument(
         "--threads",
         type=int,
         default=min(8, os.cpu_count() or 1),
@@ -383,24 +388,39 @@ def main(argv=None, *, model_directory=None):
     output_dir.mkdir(exist_ok=True)
     pairs = output_names(files, root, output_dir, args)
     cv2.setNumThreads(1)
-    stop_event = threading.Event()
-    errors = 0
     log(
         f"CastleStube cleanup {VERSION}: {len(files)} file(s), {args.workers} worker(s). "
         "Output is silent, constant frame rate, 8-bit SDR processing."
     )
+    if args.overview:
+        from .overview import Overview
+
+        overview = Overview(files, root, args)
+        with overview.display():
+            return run_batch(pairs, args, overview)
+    return run_batch(pairs, args)
+
+
+def run_batch(pairs, args, overview=None):
+    stop_event = threading.Event()
+    errors = 0
     executor = ThreadPoolExecutor(max_workers=args.workers)
-    futures = {
-        executor.submit(process_file, source, dest, args, stop_event): source
-        for source, dest in pairs
-    }
+    futures = {}
     try:
+        for source, dest in pairs:
+            future = executor.submit(
+                process_file, source, dest, args, stop_event, overview=overview
+            )
+            futures[future] = source
         for future in as_completed(futures):
             try:
-                future.result()
+                status = future.result()
             except Exception as exc:
+                status = "failed"
                 errors += 1
                 log(f"[ERROR] {futures[future].name}: {exc}")
+            if overview is not None:
+                overview.finish(futures[future], status)
     except KeyboardInterrupt:
         stop_event.set()
         for future in futures:
@@ -413,7 +433,9 @@ def main(argv=None, *, model_directory=None):
         return 130
     finally:
         executor.shutdown(wait=True, cancel_futures=True)
+        if stop_event.is_set() and overview is not None:
+            overview.cancel()
     log(
-        f"Finished: {len(files) - errors} file(s) processed or skipped, {errors} error(s)."
+        f"Finished: {len(pairs) - errors} file(s) processed or skipped, {errors} error(s)."
     )
     return 1 if errors else 0

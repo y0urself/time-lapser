@@ -1,0 +1,81 @@
+<svg role="img" aria-label="Example batch with 4 of 12 files finished and 50.7 percent of input size covered" class="rich-terminal" viewBox="0 0 994 245.2" xmlns="http://www.w3.org/2000/svg">
+    <!-- Generated with Rich https://www.textualize.io -->
+    <style>
+
+
+    .overview-matrix {
+        font-family: Fira Code, monospace;
+        font-size: 20px;
+        line-height: 24.4px;
+        font-variant-east-asian: full-width;
+    }
+
+    .overview-title {
+        font-size: 18px;
+        font-weight: bold;
+        font-family: arial;
+    }
+
+    .overview-r1 { fill: #608ab1 }
+.overview-r2 { fill: #c5c8c6 }
+.overview-r3 { fill: #398280;font-weight: bold }
+.overview-r4 { fill: #c5c8c6;font-weight: bold }
+.overview-r5 { fill: #398280 }
+.overview-r6 { fill: #3a3a3a }
+.overview-r7 { fill: #ff2c7a;font-weight: bold }
+.overview-r8 { fill: #ff2c7a }
+.overview-r9 { fill: #98a84b;font-weight: bold }
+.overview-r10 { fill: #d0b344 }
+.overview-r11 { fill: #868887 }
+.overview-r12 { fill: #68a0b3 }
+    </style>
+
+    <defs>
+    <clipPath id="overview-clip-terminal">
+      <rect x="0" y="0" width="975.0" height="194.2" />
+    </clipPath>
+    <clipPath id="overview-line-0">
+    <rect x="0" y="1.5" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="overview-line-1">
+    <rect x="0" y="25.9" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="overview-line-2">
+    <rect x="0" y="50.3" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="overview-line-3">
+    <rect x="0" y="74.7" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="overview-line-4">
+    <rect x="0" y="99.1" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="overview-line-5">
+    <rect x="0" y="123.5" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="overview-line-6">
+    <rect x="0" y="147.9" width="976" height="24.65"/>
+            </clipPath>
+    </defs>
+
+    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="992" height="243.2" rx="8"/><text class="overview-title" fill="#c5c8c6" text-anchor="middle" x="496" y="27">castlestube-cleanup&#160;--overview</text>
+            <g transform="translate(26,22)">
+            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
+            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
+            <circle cx="44" cy="0" r="7" fill="#28c840"/>
+            </g>
+
+    <g transform="translate(9, 41)" clip-path="url(#overview-clip-terminal)">
+
+    <g class="overview-matrix">
+    <text class="overview-r1" x="0" y="20" textLength="24.4" clip-path="url(#overview-line-0)">╭─</text><text class="overview-r1" x="24.4" y="20" textLength="268.4" clip-path="url(#overview-line-0)">──────────────────────</text><text class="overview-r1" x="292.8" y="20" textLength="390.4" clip-path="url(#overview-line-0)">&#160;CastleStube&#160;&#160;/&#160;&#160;Batch&#160;progress&#160;</text><text class="overview-r1" x="683.2" y="20" textLength="268.4" clip-path="url(#overview-line-0)">──────────────────────</text><text class="overview-r1" x="951.6" y="20" textLength="24.4" clip-path="url(#overview-line-0)">─╮</text><text class="overview-r2" x="976" y="20" textLength="12.2" clip-path="url(#overview-line-0)">
+</text><text class="overview-r1" x="0" y="44.4" textLength="12.2" clip-path="url(#overview-line-1)">│</text><text class="overview-r3" x="24.4" y="44.4" textLength="85.4" clip-path="url(#overview-line-1)">Files&#160;&#160;</text><text class="overview-r5" x="122" y="44.4" textLength="170.8" clip-path="url(#overview-line-1)">━━━━━━━━━━━━━━</text><text class="overview-r5" x="292.8" y="44.4" textLength="12.2" clip-path="url(#overview-line-1)">╸</text><text class="overview-r6" x="305" y="44.4" textLength="353.8" clip-path="url(#overview-line-1)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</text><text class="overview-r2" x="671" y="44.4" textLength="280.6" clip-path="url(#overview-line-1)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;4&#160;/&#160;12&#160;&#160;&#160;33.3%</text><text class="overview-r1" x="963.8" y="44.4" textLength="12.2" clip-path="url(#overview-line-1)">│</text><text class="overview-r2" x="976" y="44.4" textLength="12.2" clip-path="url(#overview-line-1)">
+</text><text class="overview-r1" x="0" y="68.8" textLength="12.2" clip-path="url(#overview-line-2)">│</text><text class="overview-r7" x="24.4" y="68.8" textLength="85.4" clip-path="url(#overview-line-2)">Input&#160;~</text><text class="overview-r8" x="122" y="68.8" textLength="268.4" clip-path="url(#overview-line-2)">━━━━━━━━━━━━━━━━━━━━━━</text><text class="overview-r6" x="390.4" y="68.8" textLength="12.2" clip-path="url(#overview-line-2)">╺</text><text class="overview-r6" x="402.6" y="68.8" textLength="256.2" clip-path="url(#overview-line-2)">━━━━━━━━━━━━━━━━━━━━━</text><text class="overview-r2" x="671" y="68.8" textLength="280.6" clip-path="url(#overview-line-2)">6.0&#160;GB&#160;/&#160;11.8&#160;GB&#160;&#160;50.7%</text><text class="overview-r1" x="963.8" y="68.8" textLength="12.2" clip-path="url(#overview-line-2)">│</text><text class="overview-r2" x="976" y="68.8" textLength="12.2" clip-path="url(#overview-line-2)">
+</text><text class="overview-r1" x="0" y="93.2" textLength="12.2" clip-path="url(#overview-line-3)">│</text><text class="overview-r9" x="24.4" y="93.2" textLength="48.8" clip-path="url(#overview-line-3)">3&#160;OK</text><text class="overview-r10" x="73.2" y="93.2" textLength="146.4" clip-path="url(#overview-line-3)">&#160;&#160;&#160;1&#160;skipped</text><text class="overview-r11" x="219.6" y="93.2" textLength="134.2" clip-path="url(#overview-line-3)">&#160;&#160;&#160;0&#160;failed</text><text class="overview-r2" x="353.8" y="93.2" textLength="268.4" clip-path="url(#overview-line-3)">&#160;&#160;&#160;2&#160;active&#160;&#160;&#160;6&#160;queued</text><text class="overview-r1" x="963.8" y="93.2" textLength="12.2" clip-path="url(#overview-line-3)">│</text><text class="overview-r2" x="976" y="93.2" textLength="12.2" clip-path="url(#overview-line-3)">
+</text><text class="overview-r1" x="0" y="117.6" textLength="12.2" clip-path="url(#overview-line-4)">│</text><text class="overview-r1" x="963.8" y="117.6" textLength="12.2" clip-path="url(#overview-line-4)">│</text><text class="overview-r2" x="976" y="117.6" textLength="12.2" clip-path="url(#overview-line-4)">
+</text><text class="overview-r1" x="0" y="142" textLength="12.2" clip-path="url(#overview-line-5)">│</text><text class="overview-r2" x="24.4" y="142" textLength="353.8" clip-path="url(#overview-line-5)">IMG_3214.MOV&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="overview-r12" x="390.4" y="142" textLength="207.4" clip-path="url(#overview-line-5)">1/3&#160;&#160;hands+camera</text><text class="overview-r2" x="610" y="142" textLength="341.6" clip-path="url(#overview-line-5)">12,114&#160;/&#160;26,387&#160;frames&#160;&#160;&#160;46%</text><text class="overview-r1" x="963.8" y="142" textLength="12.2" clip-path="url(#overview-line-5)">│</text><text class="overview-r2" x="976" y="142" textLength="12.2" clip-path="url(#overview-line-5)">
+</text><text class="overview-r1" x="0" y="166.4" textLength="12.2" clip-path="url(#overview-line-6)">│</text><text class="overview-r2" x="24.4" y="166.4" textLength="353.8" clip-path="url(#overview-line-6)">IMG_3215.MOV&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="overview-r12" x="390.4" y="166.4" textLength="207.4" clip-path="url(#overview-line-6)">3/3&#160;&#160;export&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="overview-r2" x="610" y="166.4" textLength="341.6" clip-path="url(#overview-line-6)">11,025&#160;/&#160;14,368&#160;frames&#160;&#160;&#160;77%</text><text class="overview-r1" x="963.8" y="166.4" textLength="12.2" clip-path="url(#overview-line-6)">│</text><text class="overview-r2" x="976" y="166.4" textLength="12.2" clip-path="url(#overview-line-6)">
+</text><text class="overview-r1" x="0" y="190.8" textLength="24.4" clip-path="url(#overview-line-7)">╰─</text><text class="overview-r1" x="24.4" y="190.8" textLength="353.8" clip-path="url(#overview-line-7)">─────────────────────────────</text><text class="overview-r1" x="378.2" y="190.8" textLength="207.4" clip-path="url(#overview-line-7)">&#160;Elapsed&#160;0:22:06&#160;</text><text class="overview-r1" x="585.6" y="190.8" textLength="366" clip-path="url(#overview-line-7)">──────────────────────────────</text><text class="overview-r1" x="951.6" y="190.8" textLength="24.4" clip-path="url(#overview-line-7)">─╯</text><text class="overview-r2" x="976" y="190.8" textLength="12.2" clip-path="url(#overview-line-7)">
+</text>
+    </g>
+    </g>
+</svg>

@@ -47,6 +47,20 @@ To additionally shorten similar parts inside long hand phases:
 uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands-dedupe --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --dedupe-order center --segment-frames 20 --keep-camera-motion --threads 4 --codec h264 --report
 ```
 
+## Watch a batch
+
+Append `--overview` to any video command to see files finished, estimated progress
+by input size, elapsed time and the current stage of each active clip.
+
+```powershell
+uv run --locked castlestube-cleanup "D:\Lego Castle\clips" --overview --workers 2 --codec h264
+```
+
+![Example batch with two active videos and progress by file count and input size](docs/overview.svg)
+
+The [batch overview](docs/usage.md#batch-overview) separates successful, skipped
+and failed files. Without the flag the original log output stays in place.
+
 ## Capabilities
 
 | Feature | Purpose |
