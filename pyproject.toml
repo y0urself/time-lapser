@@ -33,7 +33,7 @@ path = "castlestube_cleanup/version.py"
 packages = ["castlestube_cleanup"]
 
 [tool.hatch.build.targets.sdist]
-include = ["castlestube_cleanup", "tests", "docs", "ffmpeg.py", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".python-version"]
+include = ["castlestube_cleanup", "tests", "docs", "models/README.md", "ffmpeg.py", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".python-version"]
 
 [tool.ruff]
 line-length = 88

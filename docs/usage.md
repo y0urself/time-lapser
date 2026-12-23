@@ -22,18 +22,25 @@ See [design decisions](features-and-decisions.md) for processing order and limit
 | `mediapipe` (default) | `mediapipe` | `hand_landmarker.task` | 0.5 |
 | `yolo` | `yolo` | `YOLOv10x_hands.pt` | 0.1 |
 
-Original download locations:
+Run `castlestube-cleanup download-model yolo` or
+`castlestube-cleanup download-model mediapipe` once. The command only needs the
+base package. It downloads the selected file into `models/` and checks SHA-256
+before making it available. Running it again checks the file offline. On a
+mismatch the command stops and preserves any existing file.
 
-- [MediaPipe Hand Landmarker](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task), [documentation](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker).
-- [HaGRID YOLOv10x hands](https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/hagrid_v2/models/YOLOv10x_hands.pt), [source project](https://github.com/hukenovs/hagrid).
-- [HaGRID YOLOv10n hands](https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/hagrid_v2/models/YOLOv10n_hands.pt), a smaller alternative selected with `--hand-model`.
+Model selection for `hands` and `hands-dedupe` follows this order.
 
-Models are not bundled in the wheel or Git. Download one locally and pass its
-path with `--hand-model`; [Windows commands](windows.md#3-download-the-hand-model-once)
-are provided. Without an explicit path, the installed CLI searches its working
-directory and `ffmpeg.py` searches beside the launcher. Downloads do not happen
-implicitly during inference. [Distribution and license notes](distribution.md)
-explain why model files are handled separately.
+1. An explicit `--hand-model` path, including custom models you trust.
+2. The selected default under `models/`, verified against the pinned SHA-256.
+   A mismatch stops processing.
+3. The original filename in the base directory if the managed file is absent.
+
+The base directory is the current working directory for the installed CLI and
+the launcher's directory for `ffmpeg.py`. Processing never downloads weights.
+See [sources and checksums](../models/README.md), [Windows commands](windows.md#3-download-the-hand-model-once)
+and [distribution notes](distribution.md). The smaller
+[HaGRID YOLOv10n hands](https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/hagrid_v2/models/YOLOv10n_hands.pt)
+is available separately with `--hand-model`.
 
 YOLO requires a hand-specific detection model, not a general COCO `person` model.
 All classes in the hand/gesture model count as hands. Each worker loads its own
@@ -135,11 +142,11 @@ uv run --locked castlestube-cleanup "D:\Lego Castle\clips" --threshold 5 --max-f
 Analysis only with YOLO:
 
 ```powershell
-uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clip.mov" --mode hands --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --analyze-only --report
+uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clip.mov" --mode hands --hand-detector yolo --analyze-only --report
 ```
 
 Center dedupe with protected camera movement:
 
 ```powershell
-uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands-dedupe --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --dedupe-order center --segment-frames 20 --keep-camera-motion --pre-frames 2 --post-frames 2 --codec h264 --report
+uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands-dedupe --hand-detector yolo --dedupe-order center --segment-frames 20 --keep-camera-motion --pre-frames 2 --post-frames 2 --codec h264 --report
 ```
