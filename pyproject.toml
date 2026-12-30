@@ -18,6 +18,7 @@ yolo = ["ultralytics==8.4.262"]
 
 [project.scripts]
 castlestube-cleanup = "castlestube_cleanup.cli:main"
+castlestube-extract = "castlestube_cleanup.extract:main"
 
 [project.urls]
 Repository = "https://github.com/y0urself/time-lapser"

@@ -23,20 +23,23 @@ from .runtime import ACTIVE_ENCODERS, PROCESS_LOCK, log
 from .version import __version__ as VERSION
 
 
-def discover_files(source, extensions):
+def discover_files(source, extensions, *, recursive=True):
     if source.is_file():
         if source.suffix.lower() not in extensions:
             raise ValueError(f"Unsupported input extension: {source.suffix}")
         return [source], source.parent
     files = []
     for folder, directories, names in os.walk(source, followlinks=False):
-        directories[:] = [
-            d
-            for d in directories
-            if d.casefold() != "output"
-            and not d.startswith(".castlestube-")
-            and not (Path(folder) / d).is_symlink()
-        ]
+        if recursive:
+            directories[:] = [
+                d
+                for d in directories
+                if d.casefold() != "output"
+                and not d.startswith(".castlestube-")
+                and not (Path(folder) / d).is_symlink()
+            ]
+        else:
+            directories.clear()
         for name in names:
             file = Path(folder) / name
             if (
@@ -441,7 +444,9 @@ def main(argv=None, *, model_directory=None):
     return run_batch(pairs, args)
 
 
-def run_batch(pairs, args, overview=None):
+def run_batch(pairs, args, overview=None, *, worker=None):
+    if worker is None:
+        worker = process_file
     stop_event = threading.Event()
     errors = 0
     executor = ThreadPoolExecutor(max_workers=args.workers)
@@ -449,7 +454,7 @@ def run_batch(pairs, args, overview=None):
     try:
         for source, dest in pairs:
             future = executor.submit(
-                process_file, source, dest, args, stop_event, overview=overview
+                worker, source, dest, args, stop_event, overview=overview
             )
             futures[future] = source
         for future in as_completed(futures):
