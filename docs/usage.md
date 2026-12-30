@@ -64,6 +64,48 @@ selected backend; the other backend does not need to be installed.
 `--max-frames` and `--compare` do not affect center dedupe. Different raw hand
 phases stay separate for center comparisons even when context joins their output.
 
+## Speedup
+
+Speedup is optional and runs after any cleanup mode. Choose one target per run.
+
+| Option | Effect |
+| --- | --- |
+| `--speedup FACTOR` | Divide the cleaned duration by a finite factor of at least 1. For example, 90 seconds of cleaned footage at 2× gives a 45-second target. |
+| `--target-duration SECONDS` | Aim for this many seconds per file. Use a positive, finite value. Shorter clips stay short. |
+| `--speedup-mode` | Requires a target. Choose `smart` (default) or `uniform` for evenly spaced sampling. |
+
+With hand detection, smart mode compares clear views before and after the
+hand moves away. When a local change persists for two clear frames, it keeps
+a likely placement frame and the first clear view of the result. Leave the
+default two frames of hand context on both sides for this comparison.
+These are visual cues and can miss small placements. Other hand context
+is protected during deduplication but can be shortened during speedup.
+Without a hand detector, smart mode still favors persistent local changes.
+It smooths the weights across neighboring frames for more even pacing.
+
+Both modes keep frames in order at the original frame rate. The first and last
+cleaned frames and any camera movement and context protected by
+`--keep-camera-motion` always stay, so the result can exceed the target.
+Export adds one decoding pass and reuses the hand detections from that run.
+
+In PowerShell, check the planned duration in the analysis report, then export
+with the same settings.
+
+```powershell
+$clip = "D:\Lego Castle\clips\x.mov"
+$options = @(
+  "--mode", "hands-dedupe", "--hand-detector", "yolo",
+  "--dedupe-order", "center", "--keep-camera-motion",
+  "--speedup", "2", "--codec", "h264", "--report"
+)
+uv run --locked --extra yolo castlestube-cleanup $clip @options --analyze-only
+uv run --locked --extra yolo castlestube-cleanup $clip @options
+```
+
+The export is `output\x_clean_smart_2x.mov`. Replacing `"--speedup", "2"` with
+`"--target-duration", "180"` produces `x_clean_smart_180s.mov`. Both leave
+`x_clean.mov` untouched. Add `--overwrite` to replace an existing variant.
+
 ## Detection options
 
 | Option | Default | Effect |

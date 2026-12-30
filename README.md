@@ -49,6 +49,11 @@ To additionally shorten similar parts inside long hand phases:
 uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands-dedupe --hand-detector yolo --dedupe-order center --segment-frames 20 --keep-camera-motion --threads 4 --codec h264 --report
 ```
 
+To aim for half the **cleaned** duration, add `--speedup 2`. For a three-minute
+target per file, use `--target-duration 180` instead. [Smart speedup](docs/usage.md#speedup)
+favors clear views of the build and writes a separate export so you can compare
+it with the original cleanup.
+
 ## Watch a batch
 
 Append `--overview` to any video command to see files finished, estimated progress

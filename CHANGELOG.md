@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add optional smart or uniform frame selection after cleanup. Use
+  `--speedup 2` to aim for half the cleaned duration or `--target-duration 180`
+  to aim for three minutes per file. Each variant has a separate output name.
 - Rotate portrait exports 90° counterclockwise by default. Use
   `--rotate-portrait cw` for the previous direction or `--rotate-portrait off`
   to keep portrait orientation.
