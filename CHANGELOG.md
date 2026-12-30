@@ -13,7 +13,8 @@
   episodes. Each input has independent MOV or Resolve XML exports, analysis
   cache and selection report. Optionally cut intervals with a matching overlay.
   Skip portrait videos by display orientation and support ordered text lists
-  for episodes with arbitrary filenames.
+  for episodes with arbitrary filenames. Use `--write-list FILE --sort timestamp`
+  to order episodes by creation time with file modification time as a fallback.
 
 ## 0.4.0
 

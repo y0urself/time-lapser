@@ -46,18 +46,26 @@ directly. Landscape and square videos stay eligible regardless of title or
 duration. Pass `--include-portrait` to process vertical videos as well. This
 filter only affects `castlestube-extract`.
 
-If the filenames do not reflect the episode order, make a list first. This
-optional step only probes metadata and leaves the source files untouched.
+If the filenames do not reflect the episode order, generate a list with the
+oldest video first. This optional step only reads metadata and skips portrait
+videos by default.
 
 ```powershell
 $folder = "D:\Lego Castle\Episodes"
 $list = Join-Path $folder "year-one.txt"
-uv run --locked castlestube-extract $folder --write-list $list
+uv run --locked castlestube-extract $folder --write-list $list --sort timestamp
 notepad $list
 ```
 
-The list starts in filename order and excludes portrait videos by default.
-Arrange the lines chronologically and remove bonus videos or alternate renders.
+`--sort timestamp` uses the container's `creation_time`, then the video stream's
+`creation_time`, then the file's last modification time (`file mtime`). The
+console shows the UTC timestamp and its source for each entry. Dates without a
+time zone are treated as UTC. Equal timestamps are marked `tied` and sorted by
+path. Omit `--sort timestamp` for the default path order.
+
+Check re-exports, ties and files marked `file mtime`. Export dates can differ
+from publication dates, and copying files can change their modification times.
+Move any misplaced lines and remove bonus videos or alternate renders.
 Keep one path per line, without quotes or numbers. Paths are relative to the
 list file unless absolute. Save as UTF-8. Existing lists are never overwritten.
 A folder run rejects duplicate, missing and out-of-folder entries.
@@ -67,6 +75,7 @@ uv run --locked castlestube-extract $folder --episode-list $list --export both -
 uv run --locked castlestube-extract "$folder\Gatehouse final.mp4" --episode-list $list --export both --overwrite
 ```
 
+The saved line order determines the episode numbers even if timestamps change.
 List runs write to `output/ordered/` next to each source, with names such as
 `001_Gatehouse final.mp4_timelapse.mov`. Reuse the list for a single-file rerun
 to keep its number. Choose the order before rendering. If you reorder the list

@@ -7,6 +7,8 @@ import math
 import os
 import shutil
 import subprocess
+from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 import cv2
@@ -41,6 +43,12 @@ def arguments(argv=None):
         type=Path,
         metavar="FILE",
         help="Process only listed files and prefix outputs with their position in this list",
+    )
+    parser.add_argument(
+        "--sort",
+        choices=["name", "timestamp"],
+        default=argparse.SUPPRESS,
+        help="Order --write-list by path (default) or by creation time (oldest first), falling back to file modification time",
     )
     parser.add_argument(
         "--include-portrait",
@@ -133,6 +141,8 @@ def arguments(argv=None):
     )
     parser.set_defaults(ffmpeg="ffmpeg", ffprobe="ffprobe", rotate_portrait="off")
     args = parser.parse_args(argv)
+    if hasattr(args, "sort") and not args.write_list:
+        parser.error("--sort requires --write-list.")
     if args.workers < 1 or args.threads < 1:
         parser.error("--workers and --threads must be positive.")
     if not (0 < args.threshold <= 1 and 0 < args.overlay_threshold <= 1):
@@ -153,11 +163,33 @@ def output_video(source):
     return source.parent / "output" / f"{source.name}_timelapse.mov"
 
 
+def _episode_timestamp(source, metadata):
+    """Prefer the exported file's clock over a potentially inherited track date."""
+    for key, label in (("container_tags", "container"), ("tags", "video stream")):
+        raw = metadata.get(key, {}).get("creation_time")
+        if not isinstance(raw, str):
+            continue
+        try:
+            stamp = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            stamp = stamp.astimezone(timezone.utc)
+        except (ValueError, OverflowError):
+            continue
+        # Ignore unset QuickTime (1904) and Unix (1970) timestamps.
+        if stamp > datetime(1970, 1, 1, tzinfo=timezone.utc):
+            return stamp, label
+    return datetime.fromtimestamp(source.stat().st_mtime, timezone.utc), "file mtime"
+
+
 def _write_list(files, args):
     path = args.write_list.expanduser().absolute()
+    chronological = getattr(args, "sort", "name") == "timestamp"
     lines = []
+    timestamps = {}
     for source in files:
-        width, height = display_size(probe_video(source, args.ffprobe))
+        metadata = probe_video(source, args.ffprobe)
+        width, height = display_size(metadata)
         if height > width and not args.include_portrait:
             log(f"[SKIP] {source.name}: portrait ({width}x{height}).")
             continue
@@ -170,11 +202,21 @@ def _write_list(files, args):
                 f"Line breaks in episode names are unsupported: {source!r}"
             )
         lines.append(name)
+        if chronological:
+            timestamps[name] = _episode_timestamp(source, metadata)
     if not lines:
         log("[EMPTY] No eligible episodes. No list written.")
         return
+    if timestamps:
+        lines.sort(key=lambda name: (timestamps[name][0], name.casefold(), name))
     with path.open("x", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
+    if timestamps:
+        counts = Counter(stamp for stamp, _ in timestamps.values())
+        for index, name in enumerate(lines, 1):
+            stamp, origin = timestamps[name]
+            tie = ", tied" if counts[stamp] > 1 else ""
+            log(f"[ORDER] {index:03d} {stamp.isoformat()} ({origin}{tie}) {name}")
     log(f"[LIST] {len(lines)} episode(s) in {path}")
 
 

@@ -15,9 +15,10 @@ The experimental `castlestube-extract` command works on your **edited episodes**
 It keeps the camera choices in each episode, skips audio and writes one silent
 MOV per input with detected time-lapses. Run it on a folder, then adjust one
 episode by passing just its filename. No hand model is needed.
-Episode filenames can be arbitrary. Portrait videos are skipped automatically
-using their display orientation. Use `--include-portrait` to opt in or
-[order the outputs with a text list](docs/extract.md#order-episodes-with-any-filenames).
+Portrait videos are skipped by display orientation unless you pass
+`--include-portrait`. For irregular filenames, use
+`--write-list episodes.txt --sort timestamp` to
+[prepare an editable chronological list](docs/extract.md#order-episodes-with-any-filenames).
 
 ```powershell
 uv run --locked castlestube-extract "D:\Lego Castle\Episodes" --overview
