@@ -61,10 +61,19 @@ def output_names(files, root, output_dir, args):
             base += "_" + digest
         if args.limit_seconds is not None:
             base += "_preview" + format(args.limit_seconds, "g").replace(".", "p") + "s"
-        name = base + "_clean.mov"
+        suffix = "_clean"
+        if args.speedup_mode:
+            target, unit = (
+                (args.speedup, "x")
+                if args.speedup is not None
+                else (args.target_duration, "s")
+            )
+            value = str(target).removesuffix(".0").replace(".", "p")
+            suffix += f"_{args.speedup_mode}_{value}{unit}"
+        name = base + suffix + ".mov"
         while name.casefold() in used:
             base += "_" + digest
-            name = base + "_clean.mov"
+            name = base + suffix + ".mov"
         used.add(name.casefold())
         pairs.append((file, output_dir / name))
     return pairs
@@ -85,6 +94,25 @@ def arguments(argv=None, *, model_directory=None):
     )
     parser.add_argument(
         "--mode", choices=["dedupe", "hands", "hands-dedupe"], default="dedupe"
+    )
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument(
+        "--speedup",
+        type=float,
+        metavar="FACTOR",
+        help="Speed up the cleaned selection by this factor (e.g. 2 for half the duration)",
+    )
+    target.add_argument(
+        "--target-duration",
+        type=float,
+        metavar="SECONDS",
+        help="Shorten each cleaned video toward this duration without stretching",
+    )
+    parser.add_argument(
+        "--speedup-mode",
+        choices=["smart", "uniform"],
+        default=argparse.SUPPRESS,
+        help="With a target, favor visible build changes (smart, default) or sample uniformly",
     )
     parser.add_argument(
         "--threshold",
@@ -281,6 +309,20 @@ def arguments(argv=None, *, model_directory=None):
     parser.add_argument("--ffmpeg", default="ffmpeg", help="FFmpeg executable")
     parser.add_argument("--ffprobe", default="ffprobe", help="FFprobe executable")
     args = parser.parse_args(argv)
+    if args.speedup is not None and (
+        not math.isfinite(args.speedup) or args.speedup < 1
+    ):
+        parser.error("--speedup must be a finite factor of at least 1.")
+    if args.target_duration is not None and (
+        not math.isfinite(args.target_duration) or args.target_duration <= 0
+    ):
+        parser.error("--target-duration must be a positive finite number of seconds.")
+    if args.speedup is not None or args.target_duration is not None:
+        args.speedup_mode = getattr(args, "speedup_mode", "smart")
+    elif hasattr(args, "speedup_mode"):
+        parser.error("--speedup-mode requires --speedup or --target-duration.")
+    else:
+        args.speedup_mode = None
     model = MODELS[args.hand_detector]
     if getattr(args, "hand_model", None) is None:
         root = Path(model_directory) if model_directory is not None else Path.cwd()

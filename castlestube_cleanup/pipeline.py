@@ -13,6 +13,7 @@ from pathlib import Path
 from .activity import analyze_activity
 from .runtime import Progress, log
 from .selection import DedupeGate, plan_center_dedupe
+from .speedup import SpeedupPlanner
 from .version import __version__ as VERSION
 from .video import (
     RawEncoder,
@@ -40,6 +41,33 @@ def write_report(destination, report):
         os.replace(temporary, report_path)
     finally:
         Path(temporary).unlink(missing_ok=True)
+
+
+def _export_plan(cap, encoder, selected, total, shape, stop_event, progress):
+    """Replay only the planned source frames. Never repeat detection or dedupe."""
+    cursor = 0
+    encode_seconds = 0.0
+    for index in range(total):
+        if stop_event.is_set():
+            raise InterruptedError("Cancelled.")
+        if not cap.grab():
+            raise RuntimeError("Video ended early during speedup export.")
+        if index == selected[cursor]:
+            ok, frame = cap.retrieve()
+            if not ok or frame is None or frame.shape != shape:
+                raise RuntimeError(
+                    f"Cannot decode planned frame {index} at the original size."
+                )
+            tick = time.perf_counter()
+            encoder.write(frame)
+            encode_seconds += time.perf_counter() - tick
+            cursor += 1
+        progress("export", index + 1, cursor)
+        if cursor == len(selected):
+            break
+    if cursor != len(selected):
+        raise RuntimeError("Incomplete speedup export.")
+    return encode_seconds
 
 
 def process_file(source, destination, args, stop_event, *, overview=None):
@@ -166,13 +194,24 @@ def process_file(source, destination, args, stop_event, *, overview=None):
 
     total_in = total_out = 0
     read_seconds = analysis_seconds = encode_wait_seconds = 0.0
+    speedup_stats = planner = None
+    if args.speedup_mode:
+        planner = SpeedupPlanner(
+            args,
+            hand_stats["phase_spans"] if hand_stats else (),
+            camera_stats["protected_spans"] if camera_stats else (),
+        )
+    stage = "analyze" if args.analyze_only else ("speedup" if planner else "export")
     # The hands selection mode can count its activity union without a second pass.
     shortcut = spans is not None and (
-        not spans or (args.analyze_only and (args.mode == "hands" or center_mode))
+        not spans
+        or (not planner and args.analyze_only and (args.mode == "hands" or center_mode))
     )
     if shortcut:
         total_in = analysis_count
         total_out = sum(end - start for start, end in spans)
+        if planner:
+            _, speedup_stats = planner.finish(fps)
     else:
         gate = DedupeGate(args.threshold, args.max_frames, args.compare)
         span_index = 0
@@ -207,11 +246,7 @@ def process_file(source, destination, args, stop_event, *, overview=None):
                                 and index >= spans[span_index][0]
                             )
                             if not eligible:
-                                progress(
-                                    "analyze" if args.analyze_only else "export",
-                                    total_in,
-                                    total_out,
-                                )
+                                progress(stage, total_in, total_out)
                                 continue
                             if span_index != last_span_index:
                                 gate = DedupeGate(
@@ -243,10 +278,12 @@ def process_file(source, destination, args, stop_event, *, overview=None):
                                 and index >= protected_spans[protected_index][0]
                             )
                             keep = gate.keep(signature(frame, args), force=is_protected)
+                        if keep and planner:
+                            planner.add(index, frame)
                         analysis_seconds += time.perf_counter() - tick
                         if keep:
                             total_out += 1
-                            if not args.analyze_only:
+                            if not planner and not args.analyze_only:
                                 tick = time.perf_counter()
                                 if encoder is None:
                                     encoder = RawEncoder(
@@ -254,11 +291,7 @@ def process_file(source, destination, args, stop_event, *, overview=None):
                                     )
                                 encoder.write(frame)
                                 encode_wait_seconds += time.perf_counter() - tick
-                        progress(
-                            "analyze" if args.analyze_only else "export",
-                            total_in,
-                            total_out,
-                        )
+                        progress(stage, total_in, total_out)
                     if total_in == 0:
                         raise RuntimeError("No video frames could be decoded.")
                     check_frame_count(total_in, expected)
@@ -268,6 +301,41 @@ def process_file(source, destination, args, stop_event, *, overview=None):
                         )
                     if stop_event.is_set():
                         raise InterruptedError("Cancelled.")
+                    if planner:
+                        tick = time.perf_counter()
+                        selected, speedup_stats = planner.finish(fps)
+                        analysis_seconds += time.perf_counter() - tick
+                        total_out = len(selected)
+                        target = speedup_stats["target_frames"]
+                        log(
+                            f"[SPEEDUP] {source.name}: {args.speedup_mode}, "
+                            f"{speedup_stats['cleanup_frames']} cleaned -> {total_out} frames "
+                            f"(target {target}, {speedup_stats['protected_frames']} protected)"
+                        )
+                        if total_out > target:
+                            log("[WARN] Protected frames exceed the speedup target.")
+                        if (
+                            not args.analyze_only
+                            and total_out
+                            and (total_out < total_in or will_rotate)
+                        ):
+                            cap.release()
+                            cap = open_capture(source, args.threads)
+                            encoder = RawEncoder(temp_output, frame_shape, rate, args)
+                            tick = time.perf_counter()
+                            wait = _export_plan(
+                                cap,
+                                encoder,
+                                selected,
+                                total_in,
+                                frame_shape,
+                                stop_event,
+                                progress,
+                            )
+                            read_seconds += time.perf_counter() - tick - wait
+                            encode_wait_seconds += wait
+                        if stop_event.is_set():
+                            raise InterruptedError("Cancelled.")
                     current_stat = source.stat()
                     if (original_stat.st_size, original_stat.st_mtime_ns) != (
                         current_stat.st_size,
@@ -328,6 +396,7 @@ def process_file(source, destination, args, stop_event, *, overview=None):
         "hand_analysis": hand_stats,
         "camera_analysis": camera_stats,
         "center_dedupe": center_stats,
+        "speedup": speedup_stats,
         "settings": {
             key: str(value) if isinstance(value, Path) else value
             for key, value in vars(args).items()

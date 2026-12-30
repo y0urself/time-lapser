@@ -29,6 +29,8 @@ class Activity(NamedTuple):
         # Optional center planning can stop early or be skipped altogether.
         if self.stage in ("export", "analyze"):
             return passes
+        if self.stage == "speedup":
+            return passes - 1
         if self.stage == "center-dedupe":
             return 2
         return 1
@@ -41,6 +43,8 @@ class Activity(NamedTuple):
 def planned_passes(args):
     activity = args.mode != "dedupe" or args.keep_camera_motion
     center = args.mode == "hands-dedupe" and args.dedupe_order == "center"
+    if args.speedup_mode:
+        return int(activity) + int(center) + 1 + int(not args.analyze_only)
     final = not (args.analyze_only and (args.mode == "hands" or center))
     return int(activity) + int(center) + int(final)
 
