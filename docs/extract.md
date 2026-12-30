@@ -39,8 +39,12 @@ idle passages can remain. Expect to trim some boundaries.
 
 ## Order episodes with any filenames
 
-A normal folder run accepts arbitrary filenames. The extractor reads the display
-orientation from the video, including quarter-turn rotation metadata. It skips
+A folder run accepts arbitrary filenames and only looks in the selected folder.
+Use `--recursive` on both `--write-list` and `--episode-list` runs to include
+subfolders.
+
+The extractor reads the display orientation from the video, including
+quarter-turn rotation metadata. It skips
 videos that are taller than wide before analysis and export, even when passed
 directly. Landscape and square videos stay eligible regardless of title or
 duration. Pass `--include-portrait` to process vertical videos as well. This
@@ -68,7 +72,9 @@ from publication dates, and copying files can change their modification times.
 Move any misplaced lines and remove bonus videos or alternate renders.
 Keep one path per line, without quotes or numbers. Paths are relative to the
 list file unless absolute. Save as UTF-8. Existing lists are never overwritten.
-A folder run rejects duplicate, missing and out-of-folder entries.
+A folder run rejects duplicates, missing files in scope and paths outside the
+input folder. Without `--recursive`, entries in subfolders from a previous list
+are skipped but keep their positions in the numbering.
 
 ```powershell
 uv run --locked castlestube-extract $folder --episode-list $list --export both --overview
@@ -89,9 +95,9 @@ uv run --locked castlestube-extract "D:\Lego Castle\Episodes" --workers 2 --thre
 uv run --locked castlestube-extract $episode --threshold 0.45 --export both --overwrite
 ```
 
-Folders are searched recursively for MP4, MOV, M4V and MKV files. Use a
-dedicated episodes folder. Each file gets its own outputs next to it, even in
-subfolders. Existing `output` folders are skipped. A single-file run addresses
+Only MP4, MOV, M4V and MKV files directly in the selected folder are processed
+by default. Pass `--recursive` to include subfolders. Existing `output` folders
+are skipped even in recursive mode. A single-file run addresses
 exactly the same exports as the folder run. Each worker handles one episode.
 Start with one worker for 4K. `--threads` controls decoder and encoder threads
 per worker.

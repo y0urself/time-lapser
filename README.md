@@ -15,6 +15,7 @@ The experimental `castlestube-extract` command works on your **edited episodes**
 It keeps the camera choices in each episode, skips audio and writes one silent
 MOV per input with detected time-lapses. Run it on a folder, then adjust one
 episode by passing just its filename. No hand model is needed.
+Folder runs and episode lists ignore subfolders unless you pass `--recursive`.
 Portrait videos are skipped by display orientation unless you pass
 `--include-portrait`. For irregular filenames, use
 `--write-list episodes.txt --sort timestamp` to

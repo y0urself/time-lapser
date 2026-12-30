@@ -12,9 +12,11 @@
 - Add `castlestube-extract` for detecting existing time-lapses in rendered
   episodes. Each input has independent MOV or Resolve XML exports, analysis
   cache and selection report. Optionally cut intervals with a matching overlay.
-  Skip portrait videos by display orientation and support ordered text lists
-  for episodes with arbitrary filenames. Use `--write-list FILE --sort timestamp`
-  to order episodes by creation time with file modification time as a fallback.
+  Ignore subfolders by default in extraction and list generation. Use
+  `--recursive` to include them. Skip portrait videos by display orientation.
+  Support ordered text lists for episodes with arbitrary filenames. Use
+  `--write-list FILE --sort timestamp` to order episodes by creation time
+  with file modification time as a fallback.
 
 ## 0.4.0
 

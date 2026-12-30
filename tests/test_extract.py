@@ -127,7 +127,7 @@ class ExtractionTests(unittest.TestCase):
         other.parent.mkdir()
         for path in (self.source, other):
             shutil.copyfile(media, path)
-        text = self.invoke(self.root, "--workers", "2", "--overview")
+        text = self.invoke(self.root, "--recursive", "--workers", "2", "--overview")
         self.assertIn("Files 2/2", text)
         older = extract.output_video(other).stat().st_mtime_ns
         self.assertIn("[SKIP]", self.invoke(other))
@@ -137,7 +137,7 @@ class ExtractionTests(unittest.TestCase):
             "[CACHE]", self.invoke(self.source, "--overwrite", "--threshold", "0.35")
         )
         self.assertEqual(older, extract.output_video(other).stat().st_mtime_ns)
-        self.assertIn("2 skipped", self.invoke(self.root, "--overview"))
+        self.assertIn("2 skipped", self.invoke(self.root, "--recursive", "--overview"))
         self.assertEqual(len(list(self.root.rglob("*.mov"))), 2)
         self.assertIn(
             "[SCAN]", self.invoke(self.source, "--reanalyze", "--analyze-only")
@@ -147,6 +147,32 @@ class ExtractionTests(unittest.TestCase):
         self.assertNotEqual(
             extract.output_video(self.source.with_suffix(".mov")), self.video
         )
+
+    def test_subfolders_are_ignored_by_default_even_with_a_saved_list(self):
+        nested = self.root / "archive" / "old.mp4"
+        nested.parent.mkdir()
+        for path in (self.source, nested):
+            shutil.copyfile(Path(__file__).parent / "data" / "lego-building.mp4", path)
+
+        plan = self.root / "episodes.txt"
+        self.invoke(self.root, "--write-list", plan, "--sort", "timestamp")
+        self.assertEqual(
+            plan.read_text(encoding="utf-8").splitlines(), [self.source.name]
+        )
+        self.invoke(self.root, "--analyze-only")
+        self.assertTrue(self.report.is_file())
+        self.assertFalse((nested.parent / "output").exists())
+
+        saved = self.root / "recursive.txt"
+        self.invoke(self.root, "--recursive", "--write-list", saved)
+        self.assertEqual(
+            saved.read_text(encoding="utf-8").splitlines(),
+            [str(nested.relative_to(self.root)), self.source.name],
+        )
+        self.invoke(self.root, "--episode-list", saved, "--analyze-only")
+        second = self.video.parent / "ordered" / f"002_{self.report.name}"
+        self.assertTrue(second.is_file())
+        self.assertFalse((nested.parent / "output").exists())
 
     def test_optional_list_orders_irregular_names_and_preserves_numbers(self):
         media = Path(__file__).parent / "data"

@@ -75,7 +75,7 @@ class ExtractOrientationTests(unittest.TestCase):
         remux_rotated(wide, counterclockwise, 90)
         remux_rotated(tall, rotated_wide, 90)
 
-        self.analyze(self.root, "--workers", "2")
+        self.analyze(self.root, "--recursive", "--workers", "2")
         for source in (tall, clockwise, counterclockwise):
             with self.subTest(skipped=source.name):
                 self.assert_skipped(source)

@@ -23,20 +23,23 @@ from .runtime import ACTIVE_ENCODERS, PROCESS_LOCK, log
 from .version import __version__ as VERSION
 
 
-def discover_files(source, extensions):
+def discover_files(source, extensions, *, recursive=True):
     if source.is_file():
         if source.suffix.lower() not in extensions:
             raise ValueError(f"Unsupported input extension: {source.suffix}")
         return [source], source.parent
     files = []
     for folder, directories, names in os.walk(source, followlinks=False):
-        directories[:] = [
-            d
-            for d in directories
-            if d.casefold() != "output"
-            and not d.startswith(".castlestube-")
-            and not (Path(folder) / d).is_symlink()
-        ]
+        if recursive:
+            directories[:] = [
+                d
+                for d in directories
+                if d.casefold() != "output"
+                and not d.startswith(".castlestube-")
+                and not (Path(folder) / d).is_symlink()
+            ]
+        else:
+            directories.clear()
         for name in names:
             file = Path(folder) / name
             if (

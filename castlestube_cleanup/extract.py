@@ -29,7 +29,12 @@ def arguments(argv=None):
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
     parser.add_argument(
-        "input", type=Path, help="One episode or a folder of episodes (recursive)"
+        "input", type=Path, help="One episode or a folder of episodes (top level only)"
+    )
+    parser.add_argument(
+        "--recursive",
+        action="store_true",
+        help="Include episodes in subfolders when creating a list or processing a folder",
     )
     listing = parser.add_mutually_exclusive_group()
     listing.add_argument(
@@ -237,6 +242,9 @@ def _episode_pairs(files, args):
         if source not in available:
             if args.input.is_file():
                 continue  # Retain this episode's number for targeted reruns
+            if not args.recursive and args.input in source.parents[1:]:
+                log(f"[SKIP] {line}: in a subfolder.")
+                continue  # Keep the original numbering of a previously saved list
             raise ValueError(f"Missing episode or outside the input folder: {line}")
         source = available[source]
         dest = output_video(source)
@@ -258,7 +266,9 @@ def main(argv=None):
             and not shutil.which(args.ffmpeg)
         ):
             raise ValueError("Install FFmpeg and ffprobe and add them to PATH.")
-        files, root = discover_files(args.input, {".mp4", ".mov", ".mkv", ".m4v"})
+        files, root = discover_files(
+            args.input, {".mp4", ".mov", ".mkv", ".m4v"}, recursive=args.recursive
+        )
         if not files:
             raise ValueError("No matching episodes found.")
         if args.write_list:
