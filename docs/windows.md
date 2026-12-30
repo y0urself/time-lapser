@@ -58,37 +58,38 @@ only `uv sync --locked` and no hand model.
 
 ## 3. Download the hand model once
 
-YOLO / HaGRID:
+For YOLO / HaGRID run
 
 ```powershell
-New-Item -ItemType Directory -Force .\models | Out-Null
-Invoke-WebRequest -Uri "https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/hagrid_v2/models/YOLOv10x_hands.pt" -OutFile .\models\YOLOv10x_hands.pt
+uv run --locked --extra yolo castlestube-cleanup download-model yolo
 ```
 
-Alternatively, MediaPipe:
+For MediaPipe run
 
 ```powershell
-New-Item -ItemType Directory -Force .\models | Out-Null
-Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" -OutFile .\models\hand_landmarker.task
+uv run --locked --extra mediapipe castlestube-cleanup download-model mediapipe
 ```
 
-Use the original model sources linked in [model details](usage.md#hand-models).
-Models are local files, excluded from Git. The application does not download
-weights automatically.
+If you already have `YOLOv10x_hands.pt` or `hand_landmarker.task`, copy it into
+`.\models\` first. The command checks an existing copy offline and leaves it
+untouched on a SHA-256 mismatch. Move a mismatched file aside to download a
+fresh copy. See [sources and checksums](../models/README.md).
 
 ## 4. Render a short preview
 
-Replace the input path with your clip or folder. Keep paths containing spaces in
-quotes, and omit a trailing backslash before the closing quote.
+Replace the input path with your clip or folder. Quote paths containing spaces.
+Use `"D:\Lego Castle\clips"` without a final backslash. With `"D:\Lego Castle\clips\"`
+PowerShell can pass the remaining flags as part of the path, producing an
+`Input does not exist` error that includes `--mode` and other options.
 
 ```powershell
-uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --keep-camera-motion --threads 4 --codec h264 --limit-seconds 30 --report
+uv run --locked --extra yolo castlestube-cleanup "D:\Lego Castle\clips" --mode hands --hand-detector yolo --keep-camera-motion --threads 4 --codec h264 --limit-seconds 30 --report
 ```
 
 For MediaPipe:
 
 ```powershell
-uv run --locked --extra mediapipe castlestube-cleanup "D:\Lego Castle\clips" --mode hands --hand-detector mediapipe --hand-model .\models\hand_landmarker.task --keep-camera-motion --threads 4 --codec h264 --limit-seconds 30 --report
+uv run --locked --extra mediapipe castlestube-cleanup "D:\Lego Castle\clips" --mode hands --hand-detector mediapipe --keep-camera-motion --threads 4 --codec h264 --limit-seconds 30 --report
 ```
 
 Folder input searches recursively and puts results in that folder's `output`
@@ -105,14 +106,15 @@ direction or `--rotate-portrait off` to retain portrait orientation.
 The launcher remains available with the same video arguments:
 
 ```powershell
-uv run --locked --extra yolo python .\ffmpeg.py "D:\Lego Castle\clips" --mode hands --hand-detector yolo --hand-model .\models\YOLOv10x_hands.pt --keep-camera-motion --threads 4 --overwrite
+uv run --locked --extra yolo python .\ffmpeg.py "D:\Lego Castle\clips" --mode hands --hand-detector yolo --keep-camera-motion --threads 4 --overwrite
 ```
 
 Keep the **whole project**, including `castlestube_cleanup`, rather than copying
 the new launcher alone. `py ffmpeg.py` still works if that Python has the project
 and selected dependencies installed; uv avoids using a different global Python
-accidentally. Without `--hand-model`, the legacy launcher looks beside itself;
-the installed command looks in the current working directory.
+accidentally. The launcher checks `models/` beside the script before the original
+script directory. The installed command uses the same lookup relative to the
+working directory. Use `--hand-model` for an explicit path.
 
 ## Troubleshooting
 

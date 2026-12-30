@@ -8,11 +8,6 @@ from pathlib import Path
 
 import cv2
 
-HAND_DEFAULTS = {
-    "mediapipe": ("hand_landmarker.task", 0.5),
-    "yolo": ("YOLOv10x_hands.pt", 0.1),
-}
-
 
 class HandDetector:
     """Run MediaPipe on sampled frames without retaining video frames."""

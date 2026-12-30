@@ -38,9 +38,13 @@ py -3.12 -m pip install ".\dist\castlestube_video_cleanup-0.4.0-py3-none-any.whl
 ```
 
 FFmpeg and FFprobe remain external executables; see [Windows setup](windows.md).
-Model weights are a separate download. `pip` installs the selected Python backend
-dependencies, not the `.pt` / `.task` files. A pip installation resolves declared
-dependency ranges; uv project installs with `--locked` use the committed lockfile.
+Run `castlestube-cleanup download-model yolo` or
+`castlestube-cleanup download-model mediapipe` in the directory where you will run
+the CLI. The command verifies the selected file under `models/`. Installing the
+backend alone does not download weights.
+
+A pip installation resolves declared dependency ranges. uv project installs
+with `--locked` use the committed lockfile.
 
 ## Model redistribution and licenses
 
@@ -63,9 +67,8 @@ download them themselves, does **not** remove applicable license obligations.
 Technically a wheel can carry data files, including models. Bundling them would
 increase every package download and couple application releases to model releases.
 PyPI also has [upload/storage limits](https://docs.pypi.org/project-management/storage-limits/).
-This project therefore links original downloads instead. A possible future model
-manager can download explicitly to a local cache, verify a pinned checksum and
-retain license/source metadata; that command is not implemented in this release.
+The explicit `download-model` command fetches from the original sources.
+See [model sources and checksums](../models/README.md) for the pinned files.
 
 ## One-time PyPI setup
 
