@@ -441,7 +441,9 @@ def main(argv=None, *, model_directory=None):
     return run_batch(pairs, args)
 
 
-def run_batch(pairs, args, overview=None):
+def run_batch(pairs, args, overview=None, *, worker=None):
+    if worker is None:
+        worker = process_file
     stop_event = threading.Event()
     errors = 0
     executor = ThreadPoolExecutor(max_workers=args.workers)
@@ -449,7 +451,7 @@ def run_batch(pairs, args, overview=None):
     try:
         for source, dest in pairs:
             future = executor.submit(
-                process_file, source, dest, args, stop_event, overview=overview
+                worker, source, dest, args, stop_event, overview=overview
             )
             futures[future] = source
         for future in as_completed(futures):

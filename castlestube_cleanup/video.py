@@ -39,7 +39,7 @@ def probe_video(input_file, ffprobe):
         "-show_entries",
         "stream=codec_name,width,height,avg_frame_rate,r_frame_rate,nb_frames,"
         "pix_fmt,bits_per_raw_sample,color_transfer,color_primaries,sample_aspect_ratio:"
-        "stream_side_data=rotation",
+        "stream_side_data=rotation:stream_tags=timecode,rotate",
         "-of",
         "json",
         str(input_file),
@@ -51,6 +51,22 @@ def probe_video(input_file, ffprobe):
     if not streams:
         raise RuntimeError("No video stream found.")
     return streams[0]
+
+
+def display_size(metadata):
+    """Use display orientation, preferring a display matrix over legacy MOV tags."""
+    width, height = metadata["width"], metadata["height"]
+    rotation = next(
+        (
+            side["rotation"]
+            for side in metadata.get("side_data_list", [])
+            if "rotation" in side
+        ),
+        metadata.get("tags", {}).get("rotate", 0),
+    )
+    if round(float(rotation) / 90) % 2:
+        return height, width
+    return width, height
 
 
 def frame_rate(metadata, cap):

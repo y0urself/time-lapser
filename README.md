@@ -9,6 +9,24 @@ The command is `castlestube-cleanup`; existing `ffmpeg.py` commands also work
 from this complete checkout. Version 0.4.0 packages the existing script into modules
 without changing its selection defaults.
 
+## Extract time-lapses from finished episodes
+
+The experimental `castlestube-extract` command works on your **edited episodes**.
+It keeps the camera choices in each episode, skips audio and writes one silent
+MOV per input with detected time-lapses. Run it on a folder, then adjust one
+episode by passing just its filename. No hand model is needed.
+Episode filenames can be arbitrary. Portrait videos are skipped automatically
+using their display orientation. Use `--include-portrait` to opt in or
+[order the outputs with a text list](docs/extract.md#order-episodes-with-any-filenames).
+
+```powershell
+uv run --locked castlestube-extract "D:\Lego Castle\Episodes" --overview
+uv run --locked castlestube-extract "D:\Lego Castle\Episodes\EP03.mp4" --threshold 0.45 --overwrite
+```
+
+See [episode extraction](docs/extract.md) for per-episode Resolve XML, cached
+selection, optional overlay removal and how to review the first cut.
+
 ## Installation
 
 **Windows / PowerShell:** follow the [Windows installation guide](docs/windows.md)

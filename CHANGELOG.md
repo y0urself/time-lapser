@@ -9,6 +9,11 @@
   Verify downloads and existing copies against pinned SHA-256 digests.
 - Find verified defaults in `models/` while retaining explicit paths and
   legacy model locations. Video processing stays offline.
+- Add `castlestube-extract` for detecting existing time-lapses in rendered
+  episodes. Each input has independent MOV or Resolve XML exports, analysis
+  cache and selection report. Optionally cut intervals with a matching overlay.
+  Skip portrait videos by display orientation and support ordered text lists
+  for episodes with arbitrary filenames.
 
 ## 0.4.0
 

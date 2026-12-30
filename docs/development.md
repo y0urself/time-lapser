@@ -11,6 +11,11 @@ the compatibility launcher can run directly from a checkout.
 | --- | --- |
 | `cli.py` | Arguments, input discovery, output names and worker orchestration. |
 | `models.py` | Default hand models, explicit downloads and SHA-256 verification. |
+| `extract.py` | Episode extraction command and stable per-source destinations. |
+| `episodes.py` | Episode scan, cache, selection and independent exports. |
+| `timelapse.py` | Motion features and time-lapse selection on the original timeline. |
+| `overlays.py` | Template scores and padded exclusion intervals. |
+| `timeline.py` | Video-only Final Cut Pro 7 XML for DaVinci Resolve. |
 | `hands.py` | Lazy MediaPipe / YOLO imports, local model loading and size filter. |
 | `camera.py` | Global motion estimation from consecutive source images. |
 | `activity.py` | Raw hand phases, camera selection, padding and protection. |

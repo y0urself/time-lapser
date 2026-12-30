@@ -46,13 +46,13 @@ def planned_passes(args):
 
 
 class Overview:
-    def __init__(self, files, root, args, *, console=None):
+    def __init__(self, files, root, args, *, console=None, passes=None):
         self.console = console or Console(highlight=False, markup=False)
         self.interactive = (
             self.console.is_terminal and not self.console.is_dumb_terminal
         )
         self.root = root
-        self.passes = planned_passes(args)
+        self.passes = planned_passes(args) if passes is None else passes
         self.total = len(files)
         self.sizes = {}
         for source in files:
