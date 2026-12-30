@@ -61,6 +61,18 @@ uv run --locked castlestube-extract $folder --write-list $list --sort timestamp
 notepad $list
 ```
 
+If the list already exists, `--write-list` reports `[SKIP]` and exits
+successfully. It preserves any manual edits and skips probing the videos.
+To rebuild the list after adding episodes or changing the sort order, run
+
+```powershell
+uv run --locked castlestube-extract $folder --write-list $list --sort timestamp --overwrite
+```
+
+This replaces the entire list, including manual edits, only after the new
+list has been written successfully. If no episodes qualify or a probe fails,
+the existing list stays intact. Use a different filename to keep both versions.
+
 `--sort timestamp` uses the container's `creation_time`, then the video stream's
 `creation_time`, then the file's last modification time (`file mtime`). The
 console shows the UTC timestamp and its source for each entry. Dates without a
@@ -71,7 +83,7 @@ Check re-exports, ties and files marked `file mtime`. Export dates can differ
 from publication dates, and copying files can change their modification times.
 Move any misplaced lines and remove bonus videos or alternate renders.
 Keep one path per line, without quotes or numbers. Paths are relative to the
-list file unless absolute. Save as UTF-8. Existing lists are never overwritten.
+list file unless absolute. Save as UTF-8.
 A folder run rejects duplicates, missing files in scope and paths outside the
 input folder. Without `--recursive`, entries in subfolders from a previous list
 are skipped but keep their positions in the numbering.

@@ -188,7 +188,6 @@ class ExtractionTests(unittest.TestCase):
         listing = plan.read_text(encoding="utf-8").splitlines()
         self.assertCountEqual(listing, [late.name, early.name, unrelated.name])
         self.assertFalse(self.video.parent.exists())
-        self.invoke(self.root, "--write-list", plan, status=1)
         plan.write_text(f"{early.name}\n\n{late.name}\n", encoding="utf-8-sig")
         self.invoke(
             self.root, "--episode-list", plan, "--workers", "2", "--analyze-only"
@@ -205,6 +204,44 @@ class ExtractionTests(unittest.TestCase):
         self.assertTrue(json.loads(second.read_bytes())["cache_hit"])
         self.assertEqual(first.read_bytes(), first_run)
         self.invoke(unrelated, "--episode-list", plan, status=1)
+
+    def test_write_list_skips_existing_and_only_replaces_after_success(self):
+        self.source.touch()
+        plan = self.root / "episodes.txt"
+        original = b"hand-edited.mov\r\n"
+        plan.write_bytes(original)
+        args = [self.root, "--write-list", plan, "--sort", "timestamp"]
+        with patch.object(extract, "probe_video", side_effect=AssertionError):
+            text = self.invoke(*args)
+        self.assertIn("[SKIP]", text)
+        self.assertIn("--overwrite", text)
+        self.assertEqual(plan.read_bytes(), original)
+
+        # A broken video and a locked destination must both leave the list intact.
+        self.invoke(*args, "--overwrite", status=1)
+        self.assertEqual(plan.read_bytes(), original)
+        shutil.copyfile(
+            Path(__file__).parent / "data" / "lego-building.mp4", self.source
+        )
+        with patch("os.replace", side_effect=PermissionError("locked")):
+            self.invoke(*args, "--overwrite", status=1)
+        self.assertEqual(plan.read_bytes(), original)
+        self.assertEqual(set(self.root.iterdir()), {self.source, plan})
+
+        self.invoke(*args, "--overwrite")
+        self.assertEqual(
+            plan.read_text(encoding="utf-8").splitlines(), [self.source.name]
+        )
+
+    def test_write_list_cannot_replace_a_video_or_directory(self):
+        shutil.copyfile(
+            Path(__file__).parent / "data" / "lego-building.mp4", self.source
+        )
+        original = self.source.read_bytes()
+        for target in (self.source, self.root):
+            with self.subTest(target=target):
+                self.invoke(self.root, "--write-list", target, "--overwrite", status=1)
+                self.assertEqual(self.source.read_bytes(), original)
 
     def test_invalid_lists_fail_before_processing(self):
         self.source.touch()

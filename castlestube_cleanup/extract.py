@@ -7,6 +7,7 @@ import math
 import os
 import shutil
 import subprocess
+import tempfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,8 @@ from .episodes import extract_episode
 from .runtime import log
 from .version import __version__
 from .video import display_size, probe_video
+
+VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".m4v"}
 
 
 def arguments(argv=None):
@@ -41,7 +44,7 @@ def arguments(argv=None):
         "--write-list",
         type=Path,
         metavar="FILE",
-        help="Create an editable UTF-8 episode list using ffprobe only, then exit",
+        help="Create a UTF-8 episode list and exit. Skip existing lists unless --overwrite is set",
     )
     listing.add_argument(
         "--episode-list",
@@ -116,7 +119,7 @@ def arguments(argv=None):
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Replace requested exports after success",
+        help="Replace existing exports or the --write-list file after success",
     )
     parser.add_argument(
         "--workers", type=int, default=1, help="Episodes to process in parallel"
@@ -189,6 +192,14 @@ def _episode_timestamp(source, metadata):
 
 def _write_list(files, args):
     path = args.write_list.expanduser().absolute()
+    if path.suffix.lower() in VIDEO_EXTENSIONS:
+        raise ValueError(f"Choose a text file for --write-list, not a video: {path}")
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"Not a regular episode list file: {path}")
+    skip_message = f"[SKIP] {path} exists. Use --overwrite to regenerate the list."
+    if not args.overwrite and path.is_file():
+        log(skip_message)
+        return
     chronological = getattr(args, "sort", "name") == "timestamp"
     lines = []
     timestamps = {}
@@ -214,8 +225,23 @@ def _write_list(files, args):
         return
     if timestamps:
         lines.sort(key=lambda name: (timestamps[name][0], name.casefold(), name))
-    with path.open("x", encoding="utf-8") as handle:
-        handle.write("\n".join(lines) + "\n")
+    content = "\n".join(lines) + "\n"
+    if args.overwrite:
+        with tempfile.TemporaryDirectory(
+            prefix=".castlestube-", dir=path.parent
+        ) as tmp:
+            staged = Path(tmp) / path.name
+            staged.write_text(content, encoding="utf-8")
+            os.replace(staged, path)
+    else:
+        try:
+            with path.open("x", encoding="utf-8") as handle:
+                handle.write(content)
+        except FileExistsError:  # Another run created the list during probing.
+            if not path.is_file():
+                raise
+            log(skip_message)
+            return
     if timestamps:
         counts = Counter(stamp for stamp, _ in timestamps.values())
         for index, name in enumerate(lines, 1):
@@ -267,7 +293,7 @@ def main(argv=None):
         ):
             raise ValueError("Install FFmpeg and ffprobe and add them to PATH.")
         files, root = discover_files(
-            args.input, {".mp4", ".mov", ".mkv", ".m4v"}, recursive=args.recursive
+            args.input, VIDEO_EXTENSIONS, recursive=args.recursive
         )
         if not files:
             raise ValueError("No matching episodes found.")

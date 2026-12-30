@@ -16,7 +16,8 @@
   `--recursive` to include them. Skip portrait videos by display orientation.
   Support ordered text lists for episodes with arbitrary filenames. Use
   `--write-list FILE --sort timestamp` to order episodes by creation time
-  with file modification time as a fallback.
+  with file modification time as a fallback. Repeated `--write-list` runs
+  preserve existing lists and exit successfully. Use `--overwrite` to rebuild.
 
 ## 0.4.0
 
