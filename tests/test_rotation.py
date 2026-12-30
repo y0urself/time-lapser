@@ -107,7 +107,7 @@ class RotationTests(unittest.TestCase):
 
     def test_defaults_landscape_square_and_odd_h264_padding(self):
         args = self.args()
-        self.assertEqual(args.rotate_portrait, "cw")
+        self.assertEqual(args.rotate_portrait, "ccw")
         for shape in [(32, 64, 3), (32, 32, 3)]:
             self.assertEqual(
                 video.export_transform(shape, args)["clockwise_degrees"], 0
@@ -115,7 +115,7 @@ class RotationTests(unittest.TestCase):
         t = video.export_transform((65, 33, 3), args)
         self.assertEqual(
             (t["output_width"], t["output_height"], t["clockwise_degrees"]),
-            (66, 34, 90),
+            (66, 34, -90),
         )
 
     def test_encoder_pixels_both_directions_and_codecs(self):
@@ -151,7 +151,7 @@ class RotationTests(unittest.TestCase):
                         )
                     )
 
-    def test_portrait_with_all_frames_kept_is_still_written(self):
+    def test_default_rotates_portrait_counterclockwise_without_frame_removal(self):
         source = self.root / "portrait.mov"
         make_source(source, sample())
         status, path, report = self.run_file(source)
@@ -160,9 +160,12 @@ class RotationTests(unittest.TestCase):
             (report["input_frames"], report["selected_frames"], report["output_fps"]),
             (8, 8, "60"),
         )
-        self.assertEqual(report["output_transform"]["clockwise_degrees"], 90)
-        self.assertEqual(len(decode(path)), 8)
-        self.assertEqual(decode(path)[0].shape, (32, 64, 3))
+        self.assertEqual(report["output_transform"]["clockwise_degrees"], -90)
+        frames = decode(path)
+        self.assertEqual(len(frames), 8)
+        expected = cv2.rotate(decode(source)[0], cv2.ROTATE_90_COUNTERCLOCKWISE)
+        self.assertEqual(frames[0].shape, expected.shape)
+        self.assertLess(np.abs(frames[0].astype(float) - expected).mean(), 3)
 
     def test_landscape_and_off_keep_old_unchanged_behavior(self):
         for name, frame, flags in [
@@ -185,6 +188,7 @@ class RotationTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.assertEqual(report["decoded_shape"], [64, 32, 3])
         self.assertEqual(report["output_transform"]["output_width"], 64)
+        self.assertEqual(report["output_transform"]["clockwise_degrees"], -90)
 
     def test_display_matrix_is_applied_only_once_before_export_rotation(self):
         raw = self.root / "raw.mov"
@@ -226,7 +230,7 @@ class RotationTests(unittest.TestCase):
         self.assertEqual(before.shape, (64, 32, 3))
         status, path, report = self.run_file(source)
         self.assertEqual(status, "written")
-        expected = cv2.rotate(before, cv2.ROTATE_90_CLOCKWISE)
+        expected = cv2.rotate(before, cv2.ROTATE_90_COUNTERCLOCKWISE)
         actual = decode(path)[0]
         self.assertEqual(actual.shape, expected.shape)
         self.assertLess(np.abs(actual.astype(float) - expected).mean(), 3)

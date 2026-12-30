@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rotate portrait exports 90° counterclockwise by default. Use
+  `--rotate-portrait cw` for the previous direction or `--rotate-portrait off`
+  to keep portrait orientation.
 - Add `castlestube-cleanup download-model yolo` and `download-model mediapipe`.
   Verify downloads and existing copies against pinned SHA-256 digests.
 - Find verified defaults in `models/` while retaining explicit paths and
