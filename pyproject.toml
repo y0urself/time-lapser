@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.24", "opencv-python>=4.8", "rich>=13.9"]
 
 [project.optional-dependencies]
 mediapipe = ["mediapipe>=0.10.14"]
-yolo = ["ultralytics==8.4.212"]
+yolo = ["ultralytics==8.4.249"]
 
 [project.scripts]
 castlestube-cleanup = "castlestube_cleanup.cli:main"
@@ -33,7 +33,7 @@ path = "castlestube_cleanup/version.py"
 packages = ["castlestube_cleanup"]
 
 [tool.hatch.build.targets.sdist]
-include = ["castlestube_cleanup", "tests", "docs", "ffmpeg.py", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".python-version"]
+include = ["castlestube_cleanup", "tests", "docs", "models/README.md", "ffmpeg.py", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".python-version"]
 
 [tool.ruff]
 line-length = 88
